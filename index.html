@@ -1,21 +1,38 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>My Untitled Incremental</title>
+        <title>Pointguy</title>
+        <style>
+            .stacked-btn {
+                display: block;
+                margin-bottom: 12px;
+            }
+            .corner-text {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+            }
+            .btm-right-corner-text {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+            }
+        </style>
     </head>
-    <script src="main.js" charset="utf-8" type="text/javascript">
-        document.getElementById("points").textContent = Math.floor(gameData.points);
-        document.getElementById("pointsPerSecond").textContent = gameData.pointsPerSecond + " pps";
-    </script>
     <body>
-        <h1>My Untitled Incremental</h1>
+        <h1>Pointguy</h1>
         <p id="points">0 Points</p>
         <p id="pointsPerSecond">0 pps</p>
         <button onclick="getPoints()">click me for points plox</button>
         <button onclick="buyPointsPerClick()" id="buyPointsPerClick">More Points (lvl 1) Cost: 50 Points</button>
         <button onclick="buyPointsPerSecond()" id="buyPointsPerSecond">Auto Points (lvl 0) Cost: 150 Points</button>
 
-        <p>v1.0 Made by <i>Lucas Pita</i></p>
+        <p>Upgrades: </p>
+        <button class="stacked-btn" id="buyMoreAutoPoints" onclick="buyMoreAutoPoints()">More Auto Points (lvl 0) Cost: 750 Points</button>
+
+        <p class="corner-text">v1.0.1 Made by <i>Lucas Pita</i></p>
+        <button class="btm-right-corner-text" id="savegame" onclick="saveGame()">Save Game</button>
+
+        <script src="main.js" charset="utf-8" type="text/javascript"></script>
     </body>
 </html>
-
