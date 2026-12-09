@@ -11,17 +11,27 @@ var gameData = {
             moreAutoPointsLevel: 0
         }
     },
-    timePlayed: 0
+    timePlayed: 0,
+    compactize: {
+        compactizeAmounts: 0,
+        compactPoints: 0
+
+    }
 };
 
+function getPointsPerSecondIncrease() {
+    return Math.pow(2, gameData.upgrades.moreAutoPoints.moreAutoPointsLevel);
+}
+
 function updateUI() {
-    const pointsPerSecondIncrease = Math.pow(2, gameData.upgrades.moreAutoPoints.moreAutoPointsLevel);
+    const pointsPerSecondIncrease = getPointsPerSecondIncrease();
     document.getElementById("points").innerHTML = Math.floor(gameData.points) + " Points";
     document.getElementById("pointsPerSecond").innerHTML = gameData.pointsPerSecond + " pps";
-    document.getElementById("timePlayed").innerHTML = gameData.timePlayed
-    document.getElementById("buyPointsPerClick").innerHTML = "More Points (lvl " + gameData.pointsPerClick + ") Cost: " + Math.floor(gameData.pointsPerClickCost) + " Points";
-    document.getElementById("buyPointsPerSecond").innerHTML = "Auto Points (lvl " + gameData.pointsPerSecondLevel + ", +" + pointsPerSecondIncrease + " pps) Cost: " + Math.floor(gameData.pointsPerSecondCost) + " Points";
-    document.getElementById("buyMoreAutoPoints").innerHTML = "More Auto Points " + (gameData.upgrades.moreAutoPoints.moreAutoPointsLevel + 1) + " (doubles current pps and Auto Points gain), Cost: " + Math.floor(gameData.upgrades.moreAutoPoints.moreAutoPointsCost) + " Points";
+    document.getElementById("timePlayed").innerHTML = gameData.timePlayed;
+    document.getElementById("buyPointsPerClick").innerHTML = "More Points (Amount: " + gameData.pointsPerClick + ") Cost: " + Math.floor(gameData.pointsPerClickCost) + " Points";
+    document.getElementById("buyPointsPerSecond").innerHTML = "Auto Points (Amount: " + gameData.pointsPerSecondLevel + ", +" + pointsPerSecondIncrease + " pps) Cost: " + Math.floor(gameData.pointsPerSecondCost) + " Points";
+    document.getElementById("buyMoreAutoPoints").innerHTML = "More Auto Points " + gameData.upgrades.moreAutoPoints.moreAutoPointsLevel + ", (Auto Points adds +" + pointsPerSecondIncrease + " pps), Cost: " + Math.floor(gameData.upgrades.moreAutoPoints.moreAutoPointsCost) + " Points";
+    document.getElementById("pointsPerClick").innerHTML = gameData.pointsPerClick + " ppc";
 }
 
 function getPoints() {
@@ -41,9 +51,10 @@ function buyPointsPerClick() {
 
 function buyPointsPerSecond() {
     if (gameData.points >= gameData.pointsPerSecondCost) {
+        const pointsPerSecondIncrease = getPointsPerSecondIncrease();
         gameData.points -= gameData.pointsPerSecondCost;
-        gameData.pointsPerSecond += Math.pow(2, gameData.upgrades.moreAutoPoints.moreAutoPointsLevel);
-        gameData.pointsPerSecondLevel += gameData.upgrades.moreAutoPoints.moreAutoPointsLevel + 1;
+        gameData.pointsPerSecond += pointsPerSecondIncrease;
+        gameData.pointsPerSecondLevel += pointsPerSecondIncrease;
         gameData.pointsPerSecondCost *= 2;
         gameData.pointsPerSecondCost -= Math.floor(gameData.pointsPerSecondCost / 3);
         updateUI();
