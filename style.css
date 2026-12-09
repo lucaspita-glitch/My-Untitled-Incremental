@@ -1,0 +1,33 @@
+.stacked-btn {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.stacked-txt {
+    display: text;
+    margin-bottom: 6px;
+}
+
+.corner-text {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+}
+
+.btm-right-corner-text {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+}
+
+.btm-right-corner-text-but-a-little-higher {
+    position: fixed;
+    bottom: 30px;
+    right: 10px;
+}
+
+.btm-left-corner-text {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+}
