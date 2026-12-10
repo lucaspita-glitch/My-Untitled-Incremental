@@ -1,11 +1,12 @@
 .stacked-btn {
     display: block;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
 }
 
 .stacked-txt {
     display: text;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    margin-top: 4px;
 }
 
 .corner-text {
@@ -30,4 +31,23 @@
     position: fixed;
     bottom: 10px;
     left: 10px;
+}
+
+#navigateButtons {
+    position: fixed;
+    top: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.center-text {
+    text-align: center;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
 }
