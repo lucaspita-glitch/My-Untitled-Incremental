@@ -4,6 +4,7 @@ var gameData = {
     points: 0, 
     pointsPerClick: 1, 
     pointsPerClickCost: 50, 
+    pointsPerClickLevel: 0,
     pointsPerSecond: 0, 
     pointsPerSecondLevel: 0,
     pointsPerSecondCost: 150,
@@ -19,6 +20,7 @@ var gameData = {
         compactizeAmounts: 0,
         compactPoints: 0,
         temporalRadiationLevel: 0,
+        temporalRadiationDynamic: false,
         multiclickLevel: 0,
         temporalCompactionLevel: 0,
     }
@@ -36,15 +38,22 @@ function getMulticlickMultiplier() {
     return Math.max(1, Math.round(Math.pow(gameData.compactize.compactizeAmounts, 0.85)));
 }
 
+function getPointsPerClickUpgradeGain() {
+    return gameData.compactize.multiclickLevel > 0 ? getMulticlickMultiplier() : 1;
+}
+
 function getTemporalCompactionMultiplier() {
     return Math.max(1, Math.floor(Math.pow((gameData.timePlayedCompactize / 60 / 4), 0.25) * 100) / 100);
 }
 
 function getEffectivePointsPerSecond() {
+    const temporalRadiationMultiplier = gameData.compactize.temporalRadiationLevel > 0
+        ? getTemporalRadiationMultiplier()
+        : 1;
     const temporalCompactionMultiplier = gameData.compactize.temporalCompactionLevel > 0
         ? getTemporalCompactionMultiplier()
         : 1;
-    return gameData.pointsPerSecond * temporalCompactionMultiplier;
+    return gameData.pointsPerSecond * temporalRadiationMultiplier * temporalCompactionMultiplier;
 }
 
 function updateUI() {
@@ -59,13 +68,13 @@ function updateUI() {
     compactizeButton.innerHTML = "Compactize for +1 Compact Point";
     document.getElementById("compactPoints").innerHTML = gameData.compactize.compactPoints + " Compact Points";
     pointsDisplay.innerHTML = Math.floor(gameData.points) + " Points";
-    document.getElementById("pointsPerSecond").innerHTML = getEffectivePointsPerSecond() + " pps";
+    document.getElementById("pointsPerSecond").innerHTML = Math.floor(getEffectivePointsPerSecond()) + " pps";
     document.getElementById("timePlayed").innerHTML = gameData.timePlayed;
     document.getElementById("getPoints").disabled = reachedCompactizeThreshold;
     document.getElementById("buyPointsPerClick").disabled = reachedCompactizeThreshold;
     document.getElementById("buyPointsPerSecond").disabled = reachedCompactizeThreshold;
     document.getElementById("buyMoreAutoPoints").disabled = reachedCompactizeThreshold;
-    document.getElementById("buyPointsPerClick").innerHTML = "More Points (Amount: " + gameData.pointsPerClick + ") Cost: " + Math.floor(gameData.pointsPerClickCost) + " Points";
+    document.getElementById("buyPointsPerClick").innerHTML = "More Points (Amount: " + gameData.pointsPerClickLevel + ") Cost: " + Math.floor(gameData.pointsPerClickCost) + " Points";
     document.getElementById("buyPointsPerSecond").innerHTML = "Auto Points (Amount: " + gameData.pointsPerSecondLevel + ", +" + pointsPerSecondIncrease + " pps) Cost: " + Math.floor(gameData.pointsPerSecondCost) + " Points";
     document.getElementById("buyMoreAutoPoints").innerHTML = "More Auto Points " + gameData.upgrades.moreAutoPoints.moreAutoPointsLevel + ", (Auto Points adds +" + pointsPerSecondIncrease + " pps), Cost: " + Math.floor(gameData.upgrades.moreAutoPoints.moreAutoPointsCost) + " Points";
     document.getElementById("pointsPerClick").innerHTML = gameData.pointsPerClick + " ppc";
@@ -80,7 +89,7 @@ function updateUI() {
     multiclickButton.disabled = multiclickDisabled;
     multiclickButton.innerHTML = "Multiclick (Cost: 2 Compact Points) - Compactizations increase ppc. Currently: " + getMulticlickMultiplier() + "x" + (multiclickLevel > 0 ? " (BOUGHT)" : gameData.compactize.compactPoints < 2 ? " (Need 2 Compact Points)" : gameData.pointsPerClick <= 0 ? " (Buy More Points first)" : "");
     const temporalCompactionLevel = gameData.compactize.temporalCompactionLevel;
-    const temporalCompactionButton = document.getElementById("buyTemporalCompactization")
+    const temporalCompactionButton = document.getElementById("buyTemporalCompaction");
     const temporalCompactionDisabled = temporalCompactionLevel > 0 || gameData.compactize.compactPoints < 5 || gameData.pointsPerSecond <= 0;
     temporalCompactionButton.disabled = temporalCompactionDisabled;
     temporalCompactionButton.innerHTML = "Temporal Compaction (Cost: 5 Compact Points) - Time in current compactization run increases pps. Currently: " + getTemporalCompactionMultiplier() + "x" + (temporalCompactionLevel > 0 ? " (BOUGHT)" : gameData.compactize.compactPoints < 5 ? " (Need 5 Compact Points)" : gameData.pointsPerSecond <= 0 ? " (Buy Auto Points First)" : "");
@@ -96,9 +105,10 @@ function getPoints() {
 function buyPointsPerClick() {
     if (gameData.points < COMPACTIZE_THRESHOLD && gameData.points >= gameData.pointsPerClickCost) {
         gameData.points -= gameData.pointsPerClickCost;
-        gameData.pointsPerClick += 1;
+        gameData.pointsPerClick += getPointsPerClickUpgradeGain();
         gameData.pointsPerClickCost *= 2;
         gameData.pointsPerClickCost -= Math.floor(gameData.pointsPerClickCost / 4);
+        gameData.pointsPerClickLevel += 1;
         updateUI();
     }
 }
@@ -129,8 +139,8 @@ function buyMoreAutoPoints() {
 function buyTemporalRadiation() {
     if (gameData.compactize.compactPoints >= 1 && gameData.compactize.temporalRadiationLevel === 0 && gameData.pointsPerSecond > 0) {
         gameData.compactize.compactPoints -= 1;
-        gameData.pointsPerSecond *= getTemporalRadiationMultiplier();
         gameData.compactize.temporalRadiationLevel = 1;
+        gameData.compactize.temporalRadiationDynamic = true;
     }
     updateUI();
 }
@@ -164,15 +174,22 @@ function saveGame() {
 }
 
 var mainGameLoop = window.setInterval(function() {
-    if (gameData.points < COMPACTIZE_THRESHOLD && gameData.pointsPerSecond > 0) {
-        gameData.points = Math.min(COMPACTIZE_THRESHOLD, gameData.points + getEffectivePointsPerSecond());
-    }
     if (gameData.points < COMPACTIZE_THRESHOLD) {
         gameData.timePlayed += 1;
         gameData.timePlayedCompactize += 1;
     }
     updateUI();
 }, 1000);
+
+var fastGameLoop = window.setInterval(function() {
+    if (gameData.points < COMPACTIZE_THRESHOLD && gameData.pointsPerSecond > 0) {
+        gameData.points = Math.min(
+            COMPACTIZE_THRESHOLD,
+            gameData.points + getEffectivePointsPerSecond() / 30
+        );
+        updateUI();
+    }
+}, 1000 / 30);
 
 var saveGameLoop = window.setInterval(function() {
     saveGame();
@@ -196,6 +213,12 @@ if (savegame !== null) {
             ...(savegame.compactize || {})
         }
     };
+    if (gameData.compactize.temporalRadiationLevel > 0 && !gameData.compactize.temporalRadiationDynamic) {
+        if (gameData.pointsPerSecond > 0) {
+            gameData.pointsPerSecond /= getTemporalRadiationMultiplier();
+        }
+        gameData.compactize.temporalRadiationDynamic = true;
+    }
     updateUI();
 }
 
@@ -223,6 +246,7 @@ function compactize() {
         gameData.points = 0;
         gameData.pointsPerClick = 1;
         gameData.pointsPerClickCost = 50;
+        gameData.pointsPerClickLevel = 0;
         gameData.pointsPerSecond = 0;
         gameData.pointsPerSecondLevel = 0;
         gameData.pointsPerSecondCost = 150;
