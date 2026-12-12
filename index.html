@@ -6,37 +6,72 @@
     </head>
     <body>
         <h1>Pointman</h1>
-        <h4 id="points">0 Points</h4>
-        <button id="compactizeButton" onclick="compactize()" hidden style="background-color: #104c2d; color: #00b758; border: #104c2d;">COMPACTIZE</button>
-       
+
         <div id="navigateButtons" class="nav-buttons">
             <button onclick="tab('mainMenu')" class="nav-button">Main</button>
             <button id="compactizeNavButton" onclick="tab('compactizeMenu')" class="nav-button" hidden style="background-color: #104c2d; color: #00b758; border: #104c2d">Compactize</button>
+            <button onclick="tab('achievementsMenu')" class="nav-button">Achievements</button>
         </div>
         <!-- MAIN MENU -->
         <div id="mainMenu" class="menu">
+            <h4 id="points">0 Points</h4>
+            <button id="compactizeButton" onclick="compactize()" hidden style="background-color: #104c2d; color: #00b758; border: #104c2d;">COMPACTIZE</button>
             <p class="stacked-txt" id="pointsPerClick">0 ppc</p>
-            <p class="stacked-txt" id="pointsPerSecond">0 pps</p>
-
+            <p class="stacked-txt" id="clicksPerSecond">0 cps</p>
+            <p class="stacked-txt" id="getPointsPerSecond">0 total pps</p>
             <button id="getPoints" onclick="getPoints()">click me for points plox</button>
+            <br>
             <button onclick="buyPointsPerClick()" id="buyPointsPerClick">More Points (Amount: 0) Cost: 50 Points</button>
-            <button onclick="buyPointsPerSecond()" id="buyPointsPerSecond">Auto Points (Amount: 0, +1 pps) Cost: 150 Points</button>
+            <br>            
+            <button onclick="buyClicksPerSecond()" id="buyClicksPerSecond">Auto Points (Amount: 0, +1 cps) Cost: 150 Points</button>
 
             <p>Upgrades: </p>
-            <button class="stacked-btn" id="buyMoreAutoPoints" onclick="buyMoreAutoPoints()">More Auto Points 1(Auto Points adds +1 pps), Cost: 750 Points</button>
+            <button class="stacked-btn" id="buyMoreAutoPoints" onclick="buyMoreAutoPoints()">More Auto Points 1(Auto Points adds +1 cps), Cost: 750 Points</button>
         </div>
         <!-- COMPACTIZE MENU -->
         <div id="compactizeMenu" class="menu" style="display: none;">
             <h4 id="compactPoints" style="color: #00b758;" class="stacked-txt">0 Compact Points</h4>
             <p>Compact Point Upgrades:</p>
-            <button class="center-text" id="buyTemporalRadiation" onclick="buyTemporalRadiation()" disabled>Temporal Radiation (Cost: 1 Compact Point) - Time played increases your pps. Currently: 1x</button>
+            <button class="center-text" id="buyTemporalRadiation" onclick="buyTemporalRadiation()" disabled>Temporal Radiation (Cost: 1 Compact Point) - Time played increases your cps. Currently: 1x</button>
             <button class="center-text" id="buyMulticlick" onclick="buyMulticlick()" disabled>Multiclick (Cost: 2 Compact Points) - Compactizations increase ppc. Currently: 1x</button>
-            <button class="center-text" id="buyTemporalCompaction" onclick="buyTemporalCompaction()" disabled>Temporal Compaction (Cost: 5 Compact Points) - Time in current compactization run increases pps. Currently: 1x</button>
+            <button class="center-text" id="buyTemporalCompaction" onclick="buyTemporalCompaction()" disabled>Temporal Compaction (Cost: 5 Compact Points) - Time in current compactization run increases cps. Currently: 1x</button>
+            <button class="center-text" id="buyMorePact" onclick="buyMorePact()" disabled>More Pact (Cost: 8 Compact Points) - Doubles Compact Point gain. Currently: 2x</button>
         </div>
-            
+        <!-- ACHIEVEMENTS MENU -->
+        <div id="achievementsMenu" class="menu achievementsMenu" style="display: none;">
+            <h2 class="center-text">Achievements</h2>
+            <div class="achievement-outlined-text">
+                <div class="achievement-grid">
+                    <div id="achievementHomeIsWhereThePointsAre" class="achievement-square locked">
+                        <strong>Home Is Where the Points Are</strong>
+                        <span>Reach 50 points</span>
+                    </div>
+                    <div id="achievementAutoPoints" class="achievement-square locked">
+                        <strong>Slow Numerals</strong>
+                        <span>Buy an Auto Points upgrade</span>
+                    </div>
+                    <div id="achievementPickingUpThePace" class="achievement-square locked">
+                        <strong>Picking Up The Pace</strong>
+                        <span>Get 100 pps</span>
+                    </div>
+                    <div id="achievementCompacted" class="achievement-square locked">
+                        <strong>Compacted</strong>
+                        <span>Compactize and reset your points</span>
+                    </div>
+                    <div id="achievementFastNumerals" class="achievement-square locked">
+                        <strong>Fast Numerals</strong>
+                        <span>Get 100,000 pps</span>
+                    </div>
+                    <div id="achievementQuiteCompactIndeed" class="achievement-square locked">
+                        <strong>Quite Compact Indeed</strong>
+                        <span>Compactize 5 times</span>
+                    </div>
+                </div>
+            </div>
+        </div>
         <p>Time Played: <span id="timePlayed">0</span> seconds</p>
         <p>Get 1e6 (1000000) points to unlock <span style="color: #00b758;">something special...</span></p>
-        <p class="corner-text">v1.1.1 Made by <i>Lucas Pita</i></p>
+        <p class="corner-text">v1.2.0 Made by <i>Lucas Pita</i></p>
 
         <button class="btm-right-corner-text" id="savegame" onclick="saveGame()">Save Game</button>
         <button class="btm-right-corner-text-but-a-little-higher" id="deletegame" onclick="deleteSave()">Delete Save</button>
